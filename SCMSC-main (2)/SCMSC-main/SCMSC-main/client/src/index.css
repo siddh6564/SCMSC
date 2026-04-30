@@ -1,0 +1,78 @@
+@import url('https://fonts.googleapis.com/css2?family=Baloo+Bhai+2:wght@400..800&family=Outfit:wght@100..900&display=swap');
+@import "tailwindcss";
+
+* {
+  font-family: "Outfit", sans-serif;
+  box-sizing: border-box;
+}
+
+h1, h2, h3, h4, h5 {
+  font-family: "Baloo Bhai 2", sans-serif;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: #060b18; }
+::-webkit-scrollbar-thumb { background: #1e3a5f; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #06b6d4; }
+
+/* Selection */
+::selection { background: rgba(6, 182, 212, 0.3); color: #fff; }
+
+/* Option bg for dark selects */
+option { background-color: #0a0f1e; color: #fff; }
+
+/* Base */
+body { background-color: #060b18; color: white; overflow-x: hidden; }
+
+/* ── Leaflet dark theme overrides ──────────────────────────── */
+.leaflet-container {
+  background: #0a0f1e !important;
+  font-family: "Outfit", sans-serif;
+}
+
+.leaflet-popup-content-wrapper {
+  background: #0a0f1e !important;
+  border: 1px solid rgba(255,255,255,0.1) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.6) !important;
+  padding: 0 !important;
+}
+
+.leaflet-popup-content {
+  margin: 0 !important;
+  color: white;
+}
+
+.leaflet-popup-tip {
+  background: #0a0f1e !important;
+}
+
+.leaflet-popup-close-button {
+  color: rgba(255,255,255,0.4) !important;
+  top: 6px !important;
+  right: 8px !important;
+}
+
+.leaflet-popup-close-button:hover {
+  color: white !important;
+}
+
+.leaflet-control-zoom a {
+  background: #0a0f1e !important;
+  color: rgba(255,255,255,0.7) !important;
+  border-color: rgba(255,255,255,0.1) !important;
+}
+
+.leaflet-control-zoom a:hover {
+  background: rgba(6,182,212,0.2) !important;
+  color: #06b6d4 !important;
+}
+
+.leaflet-bar {
+  border: 1px solid rgba(255,255,255,0.1) !important;
+  border-radius: 8px !important;
+  overflow: hidden;
+}
+
+.leaflet-attribution-flag { display: none !important; }
