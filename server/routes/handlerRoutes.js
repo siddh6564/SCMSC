@@ -9,7 +9,7 @@ import {
   addHandler, registerHandler, getAllHandlers, updateHandler, deleteHandler,
   // Legacy token-based proof
   getComplaintByToken, submitProof,
-} from '../controllers/handlerController.js';
+} from '../controllers/Handlercontroller.js';
 
 const handlerRouter = express.Router();
 
