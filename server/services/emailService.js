@@ -1,17 +1,15 @@
-import nodemailer from 'nodemailer';
+import { Resend } from 'resend';
 import dotenv from 'dotenv';
 dotenv.config();
 
-const transporter = nodemailer.createTransport({
-  host: 'smtp.gmail.com',
-  port: 587,
-  family: 4,
-  secure: false,
-  auth: {
-    user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_PASS,
-  }
-});
+const resend = new Resend(process.env.RESEND_API_KEY);
+
+// ── Shared helper: send via Resend ────────────────────────────
+const sendMail = async ({ to, subject, html, from }) => {
+  const sender = from || 'Smart City System <onboarding@resend.dev>';
+  const { error } = await resend.emails.send({ from: sender, to, subject, html });
+  if (error) throw new Error(JSON.stringify(error));
+};
 
 // ── Shared HTML helpers ───────────────────────────────────────
 const header = (title, subtitle, accent = '#06b6d4') => `
@@ -37,11 +35,6 @@ const infoRow = (label, value) => `
 
 // ── 1. OTP Email for handler portal login ─────────────────────
 export const sendHandlerOTP = async (handler, otp) => {
-  if (!process.env.EMAIL_USER) {
-    console.warn('[Email] EMAIL_USER not set — skipping OTP email.');
-    return;
-  }
-
   const html = `
     ${header('Handler Portal — Login OTP', `Hello ${handler.name}, use the OTP below to access your handler dashboard.`, '#8b5cf6')}
     <div style="text-align:center;margin:28px 0;">
@@ -59,8 +52,7 @@ export const sendHandlerOTP = async (handler, otp) => {
     </div>
     ${footer()}`;
 
-  await transporter.sendMail({
-    from: `"Smart City System" <${process.env.EMAIL_USER}>`,
+  await sendMail({
     to: handler.email,
     subject: `${otp} — Your Handler Portal OTP (valid 10 mins)`,
     html,
@@ -70,15 +62,13 @@ export const sendHandlerOTP = async (handler, otp) => {
 
 // ── 2. Handler Assignment Email ───────────────────────────────
 export const sendHandlerAssignmentEmail = async (handler, complaint, proofLink) => {
-  if (!process.env.EMAIL_USER) return;
-
   const sevColors = { Critical:'#ef4444', High:'#f97316', Medium:'#eab308', Low:'#22c55e' };
   const sc = sevColors[complaint.aiSeverity] || '#eab308';
 
   const html = `
     ${header('New Task Assignment', `Hello ${handler.name}, a civic complaint has been assigned to you.`, '#06b6d4')}
     <div style="background:rgba(6,182,212,0.08);border:1px solid rgba(6,182,212,0.25);border-radius:8px;padding:14px;margin-bottom:20px;">
-      <p style="margin:0;color:#67e8f9;font-weight:bold;font-size:14px;">📋 You have a new complaint to resolve</p>
+      <p style="margin:0;color:#67e8f9;font-weight:bold;">📋 You have a new complaint to resolve</p>
     </div>
     <table style="width:100%;border-collapse:collapse;">
       ${infoRow('Issue', complaint.aiCategory || 'Civic Issue')}
@@ -97,8 +87,7 @@ export const sendHandlerAssignmentEmail = async (handler, complaint, proofLink) 
     </div>
     ${footer()}`;
 
-  await transporter.sendMail({
-    from: `"Smart City System" <${process.env.EMAIL_USER}>`,
+  await sendMail({
     to: handler.email,
     subject: `[TASK] ${complaint.aiSeverity} — ${complaint.aiCategory || 'Civic Issue'} in ${complaint.city}`,
     html,
@@ -108,7 +97,7 @@ export const sendHandlerAssignmentEmail = async (handler, complaint, proofLink) 
 
 // ── 3. Escalation Email to Commissioner ──────────────────────
 export const sendEscalationEmail = async (complaint) => {
-  if (!process.env.EMAIL_USER || !process.env.COMMISSIONER_EMAIL) return;
+  if (!process.env.COMMISSIONER_EMAIL) return;
 
   const html = `
     ${header('SLA Breach — Escalation Alert', 'A complaint has breached its SLA deadline and requires immediate action.', '#ef4444')}
@@ -126,8 +115,7 @@ export const sendEscalationEmail = async (complaint) => {
     </table>
     ${footer()}`;
 
-  await transporter.sendMail({
-    from: `"Smart City System" <${process.env.EMAIL_USER}>`,
+  await sendMail({
     to: process.env.COMMISSIONER_EMAIL,
     subject: `🚨 SLA BREACH — ${complaint.aiSeverity} Complaint Escalated`,
     html,
@@ -137,7 +125,7 @@ export const sendEscalationEmail = async (complaint) => {
 
 // ── 4. Proof Received — notify admin ─────────────────────────
 export const sendProofReceivedEmail = async (complaint, handler) => {
-  if (!process.env.EMAIL_USER || !process.env.COMMISSIONER_EMAIL) return;
+  if (!process.env.COMMISSIONER_EMAIL) return;
 
   const adminLink = `${process.env.CLIENT_URL || 'http://localhost:5173'}/admin`;
 
@@ -161,8 +149,7 @@ export const sendProofReceivedEmail = async (complaint, handler) => {
     </div>
     ${footer()}`;
 
-  await transporter.sendMail({
-    from: `"Smart City System" <${process.env.EMAIL_USER}>`,
+  await sendMail({
     to: process.env.COMMISSIONER_EMAIL,
     subject: `✅ Proof Submitted — ${complaint.aiCategory || 'Civic Issue'} in ${complaint.city}`,
     html,

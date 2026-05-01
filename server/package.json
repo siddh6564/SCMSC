@@ -24,6 +24,7 @@
     "node-cron": "^4.2.1",
     "nodemailer": "^8.0.5",
     "nodemon": "^3.1.10",
+    "resend": "^6.12.2",
     "router": "^2.2.0"
   }
 }
