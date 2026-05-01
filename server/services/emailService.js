@@ -1,18 +1,19 @@
-import * as Brevo from '@getbrevo/brevo';
+import SibApiV3Sdk from 'sib-api-v3-sdk';
 import dotenv from 'dotenv';
 dotenv.config();
 
-const client = new Brevo.TransactionalEmailsApi();
-client.authentications['api-key'].apiKey = process.env.BREVO_API_KEY;
+const defaultClient = SibApiV3Sdk.ApiClient.instance;
+defaultClient.authentications['api-key'].apiKey = process.env.BREVO_API_KEY;
+const apiInstance = new SibApiV3Sdk.TransactionalEmailsApi();
 
 // ── Shared helper: send via Brevo ────────────────────────────
 const sendMail = async ({ to, subject, html }) => {
-  const email = new Brevo.SendSmtpEmail();
+  const email = new SibApiV3Sdk.SendSmtpEmail();
   email.subject = subject;
   email.htmlContent = html;
   email.sender = { name: 'Smart City System', email: 'priteshkarkar7874@gmail.com' };
   email.to = [{ email: to }];
-  await client.sendTransacEmail(email);
+  await apiInstance.sendTransacEmail(email);
 };
 
 // ── Shared HTML helpers ───────────────────────────────────────
