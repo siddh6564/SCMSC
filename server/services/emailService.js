@@ -1,14 +1,18 @@
-import { Resend } from 'resend';
+import * as Brevo from '@getbrevo/brevo';
 import dotenv from 'dotenv';
 dotenv.config();
 
-const resend = new Resend(process.env.RESEND_API_KEY);
+const client = new Brevo.TransactionalEmailsApi();
+client.authentications['api-key'].apiKey = process.env.BREVO_API_KEY;
 
-// ── Shared helper: send via Resend ────────────────────────────
-const sendMail = async ({ to, subject, html, from }) => {
-  const sender = from || 'Smart City System <onboarding@resend.dev>';
-  const { error } = await resend.emails.send({ from: sender, to, subject, html });
-  if (error) throw new Error(JSON.stringify(error));
+// ── Shared helper: send via Brevo ────────────────────────────
+const sendMail = async ({ to, subject, html }) => {
+  const email = new Brevo.SendSmtpEmail();
+  email.subject = subject;
+  email.htmlContent = html;
+  email.sender = { name: 'Smart City System', email: 'priteshkarkar7874@gmail.com' };
+  email.to = [{ email: to }];
+  await client.sendTransacEmail(email);
 };
 
 // ── Shared HTML helpers ───────────────────────────────────────
