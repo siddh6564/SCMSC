@@ -833,7 +833,7 @@ const AdminPage = () => {
               ) : (
                 <div className="rounded-2xl border border-white/10 overflow-hidden" style={{height:'520px'}}>
                   <MapContainer center={[20.5937,78.9629]} zoom={5} style={{height:'100%',width:'100%',background:'#0a0f1e'}}>
-                    <TileLayer url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png" attribution='&copy; CARTO' />
+                    <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' />
                     <MapAutoCenter points={mapPoints} />
                     {mapPoints.map((d,i) => {
                       const color  = mapMode==='severity'?(SEVERITY_COLORS[d.aiSeverity]?.hex||'#6b7280'):(DEPT_COLORS[d.department]||'#6b7280');
